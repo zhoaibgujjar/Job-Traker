@@ -1,105 +1,98 @@
-import React, { useState, useRef, useEffect } from "react";
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
 
-export default function Navbar({
-  userName = "Alex Johnson",
-  userEmail = "alex@example.com",
-  onSelectMenu,
-}) {
-  const [open, setOpen] = useState(false);
-  const dropdownRef = useRef(null);
+const PAGE_META = {
+  "/": {
+    title: "Welcome Back! 👋",
+    subtitle: "Track and manage all your job applications in one place.",
+  },
+  "/add-job": {
+    title: "Add New Job",
+    subtitle: "Save a new job opportunity and start tracking its progress.",
+  },
+  "/applications": {
+    title: "My Applications",
+    subtitle: "Search, filter, update status, or manage your saved jobs.",
+  },
+  "/statistics": {
+    title: "Statistics",
+    subtitle: "Monitor your application pipeline and conversion rates.",
+  },
+  "/settings": {
+    title: "Settings",
+    subtitle: "Customize your JobTracker workspace and data preferences.",
+  },
+};
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const handleAction = (action) => {
-    setOpen(false);
-    if (onSelectMenu) onSelectMenu(action);
-  };
+export default function Navbar({ onMenuClick, userName, userEmail, onLogout }) {
+  const { pathname } = useLocation();
+  const meta = PAGE_META[pathname] ?? PAGE_META["/"];
+  const displayTitle =
+    pathname === "/" && userName
+      ? `Welcome Back, ${userName}! 👋`
+      : meta.title;
 
   return (
-    <header className="flex h-16 w-full items-center justify-end bg-[#fff4f4] px-6 sm:px-8">
-    
-      <div className="relative" ref={dropdownRef}>
-        <button
-          type="button"
-          onClick={() => setOpen((prev) => !prev)}
-          aria-expanded={open}
-          aria-label="User menu"
-          className="group flex items-center gap-2 rounded-full p-1 transition hover:bg-slate-200/70 focus:outline-none"
-        >
-          {/* User Avatar Circle */}
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e5e8ef] text-[#6b7280] shadow-xs transition group-hover:bg-[#dce0ea]">
+    <header className="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-xs">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 md:hidden"
+          >
             <svg
               className="h-5 w-5"
               viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
             >
-              <path d="M12 12c2.761 0 5-2.239 5-5s-2.239-5-5-5-5 2.239-5 5 2.239 5 5 5zm0 2c-3.866 0-7 2.239-7 5v1.5a.5.5 0 0 0 .5.5h13a.5.5 0 0 0 .5-.5V19c0-2.761-3.134-5-7-5z" />
+              <line x1="3" y1="6" x2="21" y2="6" />
+              <line x1="3" y1="12" x2="21" y2="12" />
+              <line x1="3" y1="18" x2="21" y2="18" />
             </svg>
-          </span>
+          </button>
 
-          {/* Chevron Down Arrow */}
-          <svg
-            className={`h-4 w-4 text-[#4b5563] transition-transform duration-200 ${
-              open ? "rotate-180" : ""
-            }`}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <polyline points="6 9 12 15 18 9" />
-          </svg>
-        </button>
+          <div className="min-w-0">
+            <h1 className="truncate text-lg font-bold text-gray-900 sm:text-xl">
+              {displayTitle}
+            </h1>
+            <p className="hidden truncate text-xs text-gray-500 sm:block">
+              {meta.subtitle}
+            </p>
+          </div>
+        </div>
 
-        {/* Dropdown Menu */}
-        {open && (
-          <div className="absolute right-0 z-30 mt-2 w-52 rounded-xl border border-slate-200/80 bg-white py-1.5 shadow-lg">
-            <div className="border-b border-slate-100 px-4 py-2">
-              <p className="truncate text-sm font-semibold text-slate-800">
-                {userName}
-              </p>
-              <p className="truncate text-xs text-slate-500">{userEmail}</p>
-            </div>
+        <div className="flex shrink-0 items-center gap-2.5">
+          {userEmail && (
+            <span className="hidden rounded-full border border-gray-200 bg-slate-50 px-3 py-1 text-xs font-medium text-gray-600 lg:inline-block">
+              {userEmail}
+            </span>
+          )}
 
-            <button
-              type="button"
-              onClick={() => handleAction("profile")}
-              className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50"
+          {pathname !== "/add-job" && (
+            <Link
+              to="/add-job"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#2440d4] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1d35b8] sm:text-sm"
             >
-              Profile
-            </button>
+              <span>+</span>
+              <span>Add Job</span>
+            </Link>
+          )}
 
+          {onLogout && (
             <button
               type="button"
-              onClick={() => handleAction("settings")}
-              className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm text-slate-700 transition hover:bg-slate-50"
-            >
-              Settings
-            </button>
-
-            <div className="my-1 border-t border-slate-100" />
-
-            <button
-              type="button"
-              onClick={() => handleAction("logout")}
-              className="flex w-full items-center gap-2.5 px-4 py-2 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+              onClick={onLogout}
+              className="hidden cursor-pointer rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50 sm:inline-flex"
             >
               Logout
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </header>
   );
